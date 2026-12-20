@@ -1,0 +1,12 @@
+CREATE TABLE categories (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL
+);
+
+CREATE TABLE quotes (
+    id SERIAL PRIMARY KEY,
+    quote TEXT NOT NULL,
+    author VARCHAR(100) NOT NULL,
+    category_id INTEGER NOT NULL REFERENCES categories(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

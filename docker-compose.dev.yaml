@@ -1,0 +1,92 @@
+name: infraguard-dev
+
+services:
+  db:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - infraguard-dev
+
+  adminer:
+    image: adminer:6.3.2
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - infraguard-dev
+
+  quotes-api:
+    image: infraguard-quotes-api:dev
+    build:
+      context: ./quotes-api
+      target: dev
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    volumes:
+      - ./quotes-api:/app
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - infraguard-dev
+
+  web:
+    image: infraguard-web:dev
+    build:
+      context: ./web
+      target: dev
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    depends_on:
+      - quotes-api
+    networks:
+      - infraguard-dev
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "8082:80"
+    volumes:
+      - ./nginx/nginx.dev.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      web:
+        condition: service_healthy
+      quotes-api:
+        condition: service_started
+    networks:
+      - infraguard-dev
+
+volumes:
+  postgres_dev_data:
+
+networks:
+  infraguard-dev:
+    driver: bridge
