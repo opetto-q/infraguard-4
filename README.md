@@ -2,6 +2,8 @@
 
 Local quotes app using Docker Compose and Terraform.
 
+![Demo](./docs/demo.gif)
+
 ## Getting Started
 
 Install Docker Desktop and start it. For Terraform, also install Terraform with
