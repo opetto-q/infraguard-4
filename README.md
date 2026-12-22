@@ -67,7 +67,3 @@ Destroy also deletes the local database volume. Stop Compose before using Terraf
 - Terraform creates Docker resources from configuration files.
 - `plan` previews changes, `apply` creates them, and `destroy` removes them.
 - Variables hold settings such as ports and image tags.
-
-## Demo
-
-Run `./docs/demo.ps1` from the project root for the interactive demo. See the [60-second recording guide](docs/demo.md).
