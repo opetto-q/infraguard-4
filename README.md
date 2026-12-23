@@ -69,9 +69,3 @@ This project was built during the remote [DevOps internship](https://www.skill-m
 [![SkillMe DevOps internship](https://img.shields.io/static/v1?label=SkillMe&message=DevOps%20internship&color=4f46e5)](https://www.skill-me-intern.in/portfolio.html?student_id=607)
 
 Verified Proof of Work: https://www.skill-me-intern.in/portfolio.html?student_id=607
-
-## What I learned
-
-- Terraform creates Docker resources from configuration files.
-- `plan` previews changes, `apply` creates them, and `destroy` removes them.
-- Variables hold settings such as ports and image tags.
